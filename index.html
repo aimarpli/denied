@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso Denegado</title>
+    <style>
+        /* --- ESTILOS BASE --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #080a0f; /* Fondo negro azulado profundo */
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+        }
+
+        /* --- LIENZO DE ANIMACIÓN (CANVAS) --- */
+        #bg-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none; /* Las partículas no bloquean clicks */
+        }
+
+        /* Capa de rejilla técnica digital para dar textura de seguridad */
+        .grid-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(rgba(13, 17, 23, 0.4) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(13, 17, 23, 0.4) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* --- CONTENEDOR CENTRAL DE ALERTA --- */
+        .card-container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 50px 60px;
+            background: rgba(10, 12, 18, 0.85);
+            border: 1px solid rgba(255, 68, 68, 0.2);
+            border-radius: 20px;
+            box-shadow: 0 0 40px rgba(255, 68, 68, 0.1),
+                        inset 0 0 20px rgba(255, 68, 68, 0.05);
+            backdrop-filter: blur(15px); /* Efecto cristal templado */
+            max-width: 500px;
+            width: 90%;
+            animation: pulseBorder 4s infinite ease-in-out;
+        }
+
+        /* Aura roja pulsante de advertencia detrás de la tarjeta */
+        .card-container::before {
+            content: '';
+            position: absolute;
+            top: -10%;
+            left: -10%;
+            right: -10%;
+            bottom: -10%;
+            background: radial-gradient(circle, rgba(255, 68, 68, 0.15) 0%, transparent 70%);
+            z-index: -1;
+            pointer-events: none;
+            animation: pulseGlow 3s infinite ease-in-out;
+        }
+
+        /* --- LOGOTIPO --- */
+        .logo-box {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 30px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Efecto de anillo de escaneo rotatorio detrás del logo */
+        .logo-ring {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border: 2px dashed rgba(255, 68, 68, 0.4);
+            border-radius: 50%;
+            animation: spinRing 20s linear infinite;
+        }
+
+        .logo-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 0 10px rgba(255, 68, 68, 0.3));
+            animation: floatLogo 4s ease-in-out infinite;
+        }
+
+        /* --- TÍTULO PRINCIPAL DE ACCESO DENEGADO --- */
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #ff4444;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            text-shadow: 0 0 15px rgba(255, 68, 68, 0.6);
+            margin-top: 10px;
+            position: relative;
+            display: inline-block;
+        }
+
+        /* Línea decorativa inferior parpadeante */
+        h1::after {
+            content: '';
+            display: block;
+            width: 50%;
+            height: 2px;
+            background-color: #ff4444;
+            margin: 15px auto 0 auto;
+            box-shadow: 0 0 8px rgba(255, 68, 68, 0.8);
+            animation: flickerLine 2s infinite steps(1);
+        }
+
+        /* --- ANIMACIONES CSS --- */
+        @keyframes floatLogo {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes spinRing {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulseBorder {
+            0%, 100% { border-color: rgba(255, 68, 68, 0.2); }
+            50% { border-color: rgba(255, 68, 68, 0.45); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1.2; }
+        }
+
+        @keyframes flickerLine {
+            0%, 100% { opacity: 1; }
+            45% { opacity: 1; }
+            50% { opacity: 0.2; }
+            55% { opacity: 1; }
+            80% { opacity: 1; }
+            82% { opacity: 0.4; }
+            84% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Lienzo interactivo para la simulación de partículas -->
+    <canvas id="bg-canvas"></canvas>
+    
+    <!-- Cuadrícula técnica de fondo -->
+    <div class="grid-overlay"></div>
+
+    <!-- Contenedor de la Alerta -->
+    <div class="card-container">
+        <!-- Espacio del Logo con animaciones -->
+        <div class="logo-box">
+            <div class="logo-ring"></div>
+            <!-- Carga el logo.png del usuario. Si no existe, dibuja un escudo de seguridad con aspa en SVG -->
+            <img class="logo-img" src="logo.png" alt="Logo de Seguridad" onerror="this.src='data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Cpath fill=\'%23ff4444\' d=\'M50,5 L15,20 L15,50 C15,75 50,95 50,95 C50,95 85,75 85,50 L85,20 L50,5 Z M70,55 L58,67 L50,59 L42,67 L30,55 L38,47 L30,39 L42,31 L50,39 L58,31 L70,39 L62,47 L70,55 Z\'/%3E%3C/svg%3E';">
+        </div>
+
+        <!-- Título Principal -->
+        <h1>Acceso Denegado</h1>
+    </div>
+
+    <script>
+        // --- ANIMACIÓN DE PARTÍCULAS DEL FONDO ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let particles = [];
+        const maxParticles = 80;
+
+        // Función para ajustar el tamaño del canvas de manera responsiva
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        }
+
+        // Clase de Partícula
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.4; // Movimiento lento
+                this.vy = (Math.random() - 0.5) * 0.4;
+                this.radius = Math.random() * 2 + 1;
+                this.alpha = Math.random() * 0.5 + 0.1;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Rebotar en los bordes del navegador
+                if (this.x < 0 || this.x > canvas.width) this.vx = -this.vx;
+                if (this.y < 0 || this.y > canvas.height) this.vy = -this.vy;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 68, 68, ${this.alpha})`;
+                ctx.shadowColor = '#ff4444';
+                ctx.shadowBlur = 6;
+                ctx.fill();
+                ctx.shadowBlur = 0; // Resetear sombra para optimizar rendimiento
+            }
+        }
+
+        // Inicializar las partículas
+        function initParticles() {
+            particles = [];
+            // Determinar densidad basada en tamaño de pantalla
+            const particleCount = Math.min(maxParticles, Math.floor((canvas.width * canvas.height) / 15000));
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        // Ciclo de animación principal
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Actualizar y dibujar cada partícula
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                // Conectar partículas cercanas con líneas digitales sutiles
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        // Cuanto más cerca, más brillante es la línea de unión
+                        const lineAlpha = (1 - (distance / 120)) * 0.12;
+                        ctx.strokeStyle = `rgba(255, 68, 68, ${lineAlpha})`;
+                        ctx.lineWidth = 0.8;
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // Oyentes de eventos
+        window.addEventListener('resize', resizeCanvas);
+
+        // Iniciar en la carga de la página
+        window.onload = function() {
+            resizeCanvas();
+            animate();
+        };
+    </script>
+</body>
+</html>
+
+
